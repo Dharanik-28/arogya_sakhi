@@ -1,0 +1,6 @@
+{
+  "summary": "Updated architecture and complete project folder structure for Arogya Sakhi using Local PostgreSQL (arogya_sakhi on localhost:5432), pg + Drizzle ORM, Node.js + Express.js REST API, JWT + bcrypt authentication, zero Cloud SQL or paid cloud resources, and full Windows local setup & GitHub exportability.",
+  "updatedAt": "2026-12-06T05:02:50.567141786Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

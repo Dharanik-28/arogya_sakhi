@@ -1,0 +1,6 @@
+{
+  "name": "Arogya Sakhi",
+  "description": "Women & Child Welfare Assistance System — Telugu/English mobile-first platform for health guidance, pregnancy & child growth tracking, verified welfare schemes, emergency referrals, and guardrailed AI assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
