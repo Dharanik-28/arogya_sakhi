@@ -17,8 +17,11 @@ export async function listSchemes(req: Request, res: Response): Promise<void> {
       (s) =>
         s.nameEn.toLowerCase().includes(query) ||
         s.nameTe.toLowerCase().includes(query) ||
+        s.category.toLowerCase().includes(query) ||
         s.summaryEn.toLowerCase().includes(query) ||
-        s.summaryTe.toLowerCase().includes(query)
+        s.summaryTe.toLowerCase().includes(query) ||
+        s.eligibilityNotes.toLowerCase().includes(query) ||
+        s.documentsNeeded.some((document) => document.toLowerCase().includes(query))
     );
   }
 

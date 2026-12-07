@@ -166,6 +166,11 @@ export function FieldWorkerDashboard({ onNavigate }: FieldWorkerDashboardProps) 
       const visibleBeneficiaries = registrationRes?.beneficiaries ?? benRes.beneficiaries;
       setBeneficiaries(visibleBeneficiaries);
       setPregnancies(pregRes.pregnancies);
+      setAncPregId((current) =>
+        pregRes.pregnancies.some((pregnancy) => pregnancy.id === current)
+          ? current
+          : pregRes.pregnancies[0]?.id ?? ''
+      );
       setChildren(childRes.children);
       setTeamWorkers(teamRes.users);
       setLocations(locationRes.locations);
@@ -179,7 +184,6 @@ export function FieldWorkerDashboard({ onNavigate }: FieldWorkerDashboardProps) 
         }
       );
       setWorkspaceLoaded(true);
-      if (!ancPregId && pregRes.pregnancies[0]) setAncPregId(pregRes.pregnancies[0].id);
       if (!growthChildId && childRes.children[0]) setGrowthChildId(childRes.children[0].id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load field worker workspace.');
@@ -330,6 +334,14 @@ export function FieldWorkerDashboard({ onNavigate }: FieldWorkerDashboardProps) 
     e.preventDefault();
     setError(null);
     setFeedback(null);
+    if (!pregnancies.some((pregnancy) => pregnancy.id === ancPregId)) {
+      setError(
+        isTe
+          ? 'నమోదు చేయడానికి మీ పరిధిలో గర్భధారణ రికార్డు అందుబాటులో లేదు.'
+          : 'No available pregnancy record is selected for your permitted scope.'
+      );
+      return;
+    }
     try {
       const res = await api.createAncVisit({
         pregnancyId: ancPregId,
@@ -431,6 +443,7 @@ export function FieldWorkerDashboard({ onNavigate }: FieldWorkerDashboardProps) 
   const selectedMandal = customMandalMode ? customMandal.trim() : benMandal;
   const availableVillages =
     locations.find((location) => location.mandal === selectedMandal)?.villages ?? [];
+  const selectedAncPregnancy = pregnancies.find((pregnancy) => pregnancy.id === ancPregId);
 
   return (
     <div className="space-y-6">
@@ -1087,16 +1100,57 @@ export function FieldWorkerDashboard({ onNavigate }: FieldWorkerDashboardProps) 
                 {isTe ? 'గర్భధారణ రికార్డు' : 'Pregnancy Record'}
               </label>
               <select
+                required
                 value={ancPregId}
                 onChange={(e) => setAncPregId(e.target.value)}
+                disabled={loading || pregnancies.length === 0}
                 className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white"
               >
+                {pregnancies.length === 0 && (
+                  <option value="">
+                    {loading
+                      ? isTe
+                        ? 'గర్భధారణ రికార్డులు లోడ్ అవుతున్నాయి…'
+                        : 'Loading pregnancy records…'
+                      : error
+                        ? isTe
+                          ? 'రికార్డులు లోడ్ కాలేదు — పై లోపాన్ని చూడండి'
+                          : 'Records unavailable — see the error above'
+                        : isTe
+                          ? 'మీ పరిధిలో గర్భధారణ రికార్డులు లేవు'
+                          : 'No pregnancy records in your permitted scope'}
+                  </option>
+                )}
                 {pregnancies.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.beneficiaryName} (EDD: {p.edd})
+                    {p.beneficiaryName || (isTe ? 'లబ్ధిదారు' : 'Beneficiary')}
+                    {p.beneficiaryCode ? ` · ${p.beneficiaryCode}` : ''}
+                    {` · LMP ${p.lmpDate} · EDD ${p.edd}`}
                   </option>
                 ))}
               </select>
+              {selectedAncPregnancy && (
+                <p className="mt-1 break-all text-xs text-slate-500">
+                  {isTe ? 'గర్భధారణ రికార్డు ID: ' : 'Pregnancy record ID: '}
+                  <span className="font-mono">{selectedAncPregnancy.id}</span>
+                </p>
+              )}
+              {!loading && !error && pregnancies.length === 0 && (
+                <div className="mt-2 text-sm text-slate-600">
+                  <p>
+                    {isTe
+                      ? 'రికార్డులు కనిపించడానికి ముందుగా మీ అధికృత పరిధిలో గర్భధారణ రికార్డు నమోదు చేయాలి.'
+                      : 'A pregnancy record must exist within your authorised scope before it can be selected.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('pregnancy')}
+                    className="mt-2 min-h-[40px] text-blue-700 font-semibold hover:underline"
+                  >
+                    {isTe ? 'గర్భధారణ పేజీకి వెళ్లండి' : 'Open pregnancy records'}
+                  </button>
+                </div>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{isTe ? 'తేదీ' : 'Due / Visit Date'}</label>

@@ -65,6 +65,7 @@ export interface Pregnancy {
   id: string;
   beneficiaryId: string;
   beneficiaryName?: string;
+  beneficiaryCode?: string;
   village?: string;
   mandal?: string;
   lmpDate: string;

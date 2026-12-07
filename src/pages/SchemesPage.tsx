@@ -102,9 +102,15 @@ export function SchemesPage() {
             <div key={n} className="h-56 rounded-xl bg-white border border-slate-200 animate-pulse" />
           ))}
         </div>
-      ) : schemes.length === 0 ? (
+      ) : error ? null : schemes.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">
-          {isTe ? 'సరిపోలే పథకాలు కనబడలేదు.' : 'No verified schemes matched your search.'}
+          {query || category !== 'all'
+            ? isTe
+              ? 'మీ శోధనకు సరిపోలే పథకాలు కనబడలేదు.'
+              : 'No verified schemes matched your filters.'
+            : isTe
+              ? 'ప్రస్తుతం డేటాబేస్‌లో పథకాలు అందుబాటులో లేవు.'
+              : 'No scheme records are currently available.'}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -134,9 +140,12 @@ export function SchemesPage() {
                   <p className="text-sm text-slate-700 leading-relaxed">
                     {isTe ? scheme.summaryTe : scheme.summaryEn}
                   </p>
-                  <p className="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200">
-                    {scheme.eligibilityNotes}
-                  </p>
+                  <div className="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-1">
+                    <h3 className="font-bold text-slate-800">
+                      {isTe ? 'అర్హత వివరాలు' : 'Eligibility'}
+                    </h3>
+                    <p>{scheme.eligibilityNotes}</p>
+                  </div>
 
                   {/* Interactive Document Checklist */}
                   <div className="pt-2 space-y-2">
@@ -144,7 +153,11 @@ export function SchemesPage() {
                       {isTe ? 'అవసరమైన డాక్యుమెంట్ చెక్‌లిస్ట్' : 'Document Preparation Checklist'}
                     </h3>
                     <div className="space-y-1.5">
-                      {scheme.documentsNeeded.map((doc, idx) => {
+                      {scheme.documentsNeeded.length === 0 ? (
+                        <p className="text-sm text-slate-500">
+                          {isTe ? 'డాక్యుమెంట్ సమాచారం అందుబాటులో లేదు.' : 'No document information provided.'}
+                        </p>
+                      ) : scheme.documentsNeeded.map((doc, idx) => {
                         const key = `${scheme.id}-${idx}`;
                         const checked = Boolean(checkedDocs[key]);
                         return (

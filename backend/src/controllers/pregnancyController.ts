@@ -24,6 +24,7 @@ export async function listPregnancies(req: AuthenticatedRequest, res: Response):
         req.user?.role === 'admin'
           ? ben?.beneficiaryCode ?? 'Beneficiary'
           : ben?.name ?? 'Unknown',
+      beneficiaryCode: ben?.beneficiaryCode,
       village: ben?.village ?? '',
       mandal: ben?.mandal ?? '',
       visits: pVisits,
