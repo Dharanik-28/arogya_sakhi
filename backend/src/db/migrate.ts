@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * Non-destructive local PostgreSQL migration runner.
+ * Non-destructive configured PostgreSQL migration runner.
  * Tracks applied SQL migrations in schema_migrations and never drops tables or deletes existing data.
  */
 async function runMigrations() {
@@ -52,7 +52,7 @@ async function runMigrations() {
       }
     }
 
-    console.log('All local PostgreSQL migrations are up to date.');
+    console.log('All configured PostgreSQL migrations are up to date.');
   } finally {
     client.release();
     await pool.end();
