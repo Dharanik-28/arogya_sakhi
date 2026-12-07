@@ -9,12 +9,20 @@ declare global {
 
 export const createPgPool = (): Pool => {
   if (!global._arogyaSakhiPgPool) {
+    if (env.nodeEnv === 'production' && !env.databaseUrl) {
+      throw new Error('DATABASE_URL must be configured in production; local PostgreSQL is not used.');
+    }
+
     global._arogyaSakhiPgPool = new Pool({
-      host: env.pgHost,
-      port: env.pgPort,
-      user: env.pgUser,
-      password: env.pgPassword,
-      database: env.pgDatabase,
+      ...(env.databaseUrl
+        ? { connectionString: env.databaseUrl }
+        : {
+            host: env.pgHost,
+            port: env.pgPort,
+            user: env.pgUser,
+            password: env.pgPassword,
+            database: env.pgDatabase,
+          }),
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 3000,
@@ -34,7 +42,7 @@ let pgAvailableCache: boolean | null = null;
 let lastCheckedAt = 0;
 
 /**
- * Checks whether local PostgreSQL (arogya_sakhi) is reachable.
+ * Checks whether the configured PostgreSQL database is reachable.
  * Caches result briefly to avoid repeated timeout delays when running
  * in an isolated preview environment without a local PostgreSQL service.
  */

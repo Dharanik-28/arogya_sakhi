@@ -32,7 +32,7 @@ async function usePg(): Promise<boolean> {
   const available = await isPostgresAvailable();
   if (!available && !env.allowSyntheticFallback) {
     throw new Error(
-      'Local PostgreSQL (arogya_sakhi) is unreachable. Start PostgreSQL on localhost:5432 and verify .env credentials.'
+      'Configured PostgreSQL database is unreachable. Verify DATABASE_URL or the PG* connection settings.'
     );
   }
   return available;

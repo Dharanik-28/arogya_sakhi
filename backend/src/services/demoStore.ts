@@ -3,9 +3,9 @@ import crypto from 'crypto';
 
 /**
  * Synthetic prototype fallback data store (Section 6 Availability).
- * Used ONLY when local PostgreSQL (localhost:5432 / arogya_sakhi) is not running
- * in an isolated preview sandbox. Mirrors all 10 PostgreSQL tables and seeded
- * synthetic records (Demo ASHA 1, Demo Mother A, Demo Child B, 7 verified schemes).
+ * Used only when synthetic fallback is enabled outside production. Mirrors all
+ * 10 PostgreSQL tables and seeded synthetic records (Demo ASHA 1, Demo Mother A,
+ * Demo Child B, 7 verified schemes).
  */
 
 export interface ProfileRecord {

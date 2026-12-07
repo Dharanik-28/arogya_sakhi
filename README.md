@@ -10,7 +10,7 @@ A mobile-first, bilingual (**Telugu & English**) full-stack web platform connect
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, `react-i18next` (`te` / `en`), Recharts, Lucide Icons
 - **Backend:** Node.js, Express.js REST API, Zod validation, `bcryptjs` password hashing, signed JWT authentication, Helmet, strict CORS, rate limiting
-- **Database:** **Local PostgreSQL 16** (`arogya_sakhi` on `localhost:5432`) via **`pg` (`node-postgres`)** and **Drizzle ORM** — zero Cloud SQL, zero paid cloud database resources
+- **Database:** Local PostgreSQL 16 (`arogya_sakhi` on `localhost:5432`) for development and Render PostgreSQL via `DATABASE_URL` in production, using **`pg` (`node-postgres`)** and **Drizzle ORM**
 - **Account hierarchy:** Admin creates Supervisors; each Supervisor creates and manages only their assigned ASHA / ANM / AWW accounts. Managed accounts use unique usernames, bcrypt-hashed passwords, and the existing `profiles` table.
 - **Human-readable record codes:** Beneficiaries and consents retain UUID primary/foreign keys internally and expose additional sequence-generated `BEN00001` / `CON00001` codes for people-facing views
 - **Role-specific AI:** Separate server-side `@google/genai` (`gemini-4-hydrogen`) experiences for beneficiaries and assigned-record ASHA/ANM workers; `GEMINI_API_KEY` stays on the server
@@ -93,7 +93,7 @@ When running Vite separately, its `/api` proxy forwards to the backend port (def
 
 ### Render production settings
 
-For the full-stack Render web service, use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `NODE_ENV=production`; the server serves the Vite build from the root `dist/` directory.
+For the full-stack Render web service, use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `NODE_ENV=production` and set `DATABASE_URL` to the Render PostgreSQL database's internal connection string in the service environment. Keep the connection string secret. Production requires `DATABASE_URL`, does not connect to localhost, and does not use synthetic fallback data. The server serves the Vite build from the root `dist/` directory.
 
 Configure `CLIENT_ORIGINS` on the backend as a comma-separated list of exact frontend origins (scheme and host, no paths), for example `https://your-frontend.onrender.com`. Localhost origins are enabled only outside production. Do not use a wildcard.
 

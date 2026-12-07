@@ -10,7 +10,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
   clientOrigins: process.env.CLIENT_ORIGINS || '',
-  pgHost: process.env.PGHOST || 'localhost',
+  databaseUrl: process.env.DATABASE_URL?.trim() || '',
+  pgHost: process.env.PGHOST || (process.env.NODE_ENV === 'production' ? '' : 'localhost'),
   pgPort: Number(process.env.PGPORT || 5432),
   pgUser: process.env.PGUSER || 'postgres',
   pgPassword: process.env.PGPASSWORD || '',
@@ -20,5 +21,6 @@ export const env = {
     : ephemeralJwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30m',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  allowSyntheticFallback: process.env.ALLOW_SYNTHETIC_FALLBACK !== 'false',
+  allowSyntheticFallback:
+    process.env.NODE_ENV !== 'production' && process.env.ALLOW_SYNTHETIC_FALLBACK !== 'false',
 };
