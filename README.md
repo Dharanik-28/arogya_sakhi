@@ -95,6 +95,8 @@ When running Vite separately, its `/api` proxy forwards to the backend port (def
 
 For the full-stack Render web service, use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `NODE_ENV=production` and set `DATABASE_URL` to the Render PostgreSQL database's internal connection string in the service environment. Keep the connection string secret. Production requires `DATABASE_URL`, does not connect to localhost, and does not use synthetic fallback data. The server serves the Vite build from the root `dist/` directory.
 
+To manually seed only the four synthetic demo login profiles, run `npm run db:seed:demo-accounts` from a trusted local machine with Render PostgreSQL's external connection URL set as `DATABASE_URL`. The command requires an interactive confirmation, inserts only missing profiles, and never updates existing ones. Login does not require a linked beneficiary record; this command does not create one or any other demo health records. Do not add this command to the Render build, start, or migration commands.
+
 Configure `CLIENT_ORIGINS` on the backend as a comma-separated list of exact frontend origins (scheme and host, no paths), for example `https://your-frontend.onrender.com`. Localhost origins are enabled only outside production. Do not use a wildcard.
 
 If the frontend is hosted separately from the backend, set `VITE_API_BASE_URL` on the frontend Render service to the API root, for example `https://arogya-sakhi-backend.onrender.com/api`. This is a Vite build-time setting; rebuild/redeploy the frontend after changing it. When frontend and API share an origin, the default `/api` base is sufficient.

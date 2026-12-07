@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { DEMO_LOGIN_PASSWORD } from '../config/demoCredentials.ts';
 
 /**
  * Synthetic prototype fallback data store (Section 6 Availability).
@@ -148,7 +149,7 @@ function isoTimestampOffset(days: number): string {
   return d.toISOString();
 }
 
-const demoHash = bcrypt.hashSync('ArogyaDemo@2026', 10);
+const demoHash = bcrypt.hashSync(DEMO_LOGIN_PASSWORD, 10);
 
 export interface DemoStoreState {
   profiles: ProfileRecord[];

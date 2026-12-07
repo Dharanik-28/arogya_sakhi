@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from '../db/schema.ts';
+import { getSafeDatabaseErrorDetails } from './databaseDiagnostics.ts';
 import { env } from './env.ts';
 
 declare global {
@@ -29,7 +30,19 @@ export const createPgPool = (): Pool => {
     });
 
     global._arogyaSakhiPgPool.on('error', (err) => {
-      console.error('PostgreSQL pool error:', err.message);
+      const details = getSafeDatabaseErrorDetails(err, {
+        connectionString: env.databaseUrl,
+        connectionDetails: [
+          env.pgHost,
+          String(env.pgPort),
+          env.pgUser,
+          env.pgDatabase,
+        ],
+        sensitiveValues: [env.pgPassword, env.jwtSecret, env.geminiApiKey],
+      });
+      console.error(
+        `PostgreSQL pool error (name=${details.name}, code=${details.code}): ${details.message}`
+      );
     });
   }
   return global._arogyaSakhiPgPool;
