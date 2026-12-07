@@ -91,6 +91,14 @@ npm run backend:dev
 ```
 When running Vite separately, its `/api` proxy forwards to the backend port (default `5000`). Set `BACKEND_PORT` or `VITE_API_PROXY_TARGET` if the backend is listening elsewhere.
 
+### Render production settings
+
+For the full-stack Render web service, use `npm ci && npm run build` as the build command and `npm start` as the start command. Set `NODE_ENV=production`; the server serves the Vite build from the root `dist/` directory.
+
+Configure `CLIENT_ORIGINS` on the backend as a comma-separated list of exact frontend origins (scheme and host, no paths), for example `https://your-frontend.onrender.com`. Localhost origins are enabled only outside production. Do not use a wildcard.
+
+If the frontend is hosted separately from the backend, set `VITE_API_BASE_URL` on the frontend Render service to the API root, for example `https://arogya-sakhi-backend.onrender.com/api`. This is a Vite build-time setting; rebuild/redeploy the frontend after changing it. When frontend and API share an origin, the default `/api` base is sufficient.
+
 ---
 
 ## Managing `arogya_sakhi` with pgAdmin 4 & VS Code

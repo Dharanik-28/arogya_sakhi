@@ -17,6 +17,7 @@ import {
 } from '../types';
 
 let inMemoryToken: string | null = null;
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '');
 
 export function setAuthToken(token: string | null): void {
   inMemoryToken = token;
@@ -28,7 +29,7 @@ export function getAuthToken(): string | null {
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = options.method || 'GET';
-  const url = `/api${path}`;
+  const url = `${apiBaseUrl}${path}`;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),

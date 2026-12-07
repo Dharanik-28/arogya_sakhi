@@ -6,6 +6,32 @@ import { env } from './config/env.ts';
 import { errorHandler } from './middleware/errorHandler.ts';
 import apiRouter from './routes/index.ts';
 
+const developmentOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173',
+];
+
+function parseOrigins(values: string[]): string[] {
+  return values
+    .flatMap((value) => value.split(','))
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .map((value) => {
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol)) {
+        throw new Error('Configured client origins must use HTTP or HTTPS.');
+      }
+      return url.origin;
+    });
+}
+
+function isLoopbackOrigin(origin: string): boolean {
+  const hostname = new URL(origin).hostname;
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
 export function createApiApp(): express.Express {
   const app = express();
 
@@ -19,16 +45,17 @@ export function createApiApp(): express.Express {
     })
   );
 
-  const allowedOrigins = new Set([
-    env.clientOrigin,
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ]);
+  const configuredOrigins = parseOrigins([env.clientOrigin, env.clientOrigins]);
+  const allowedOrigins = new Set(
+    env.nodeEnv === 'production'
+      ? configuredOrigins.filter((origin) => !isLoopbackOrigin(origin))
+      : [...developmentOrigins, ...configuredOrigins]
+  );
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.has(origin) || origin.endsWith('.run.app')) {
+        if (!origin || allowedOrigins.has(origin)) {
           callback(null, true);
           return;
         }

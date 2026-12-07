@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const backendPort = process.env.BACKEND_PORT || process.env.PORT || '5000';
+const backendPort = process.env.BACKEND_PORT || '5000';
 const apiProxyTarget =
   process.env.VITE_API_PROXY_TARGET || `http://127.0.0.1:${backendPort}`;
 

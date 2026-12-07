@@ -9,6 +9,7 @@ export const env = {
   port: Number(process.env.PORT || 3000),
   nodeEnv: process.env.NODE_ENV || 'development',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
+  clientOrigins: process.env.CLIENT_ORIGINS || '',
   pgHost: process.env.PGHOST || 'localhost',
   pgPort: Number(process.env.PGPORT || 5432),
   pgUser: process.env.PGUSER || 'postgres',

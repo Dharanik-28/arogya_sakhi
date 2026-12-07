@@ -14,10 +14,19 @@ async function startServer() {
   const port = env.port || 3000;
   const distDir = path.resolve(__dirname, 'dist');
 
-  if (env.nodeEnv === 'production' && fs.existsSync(distDir)) {
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+  if (env.nodeEnv === 'production') {
+    const indexPath = path.join(distDir, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+      throw new Error(`Production frontend build not found: ${indexPath}`);
+    }
+
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req, res) => {
+      if (path.extname(req.path)) {
+        res.status(404).type('text/plain').send(`Static asset not found: ${req.path}`);
+        return;
+      }
+      res.sendFile(indexPath);
     });
   } else {
     const vite = await createViteServer({
